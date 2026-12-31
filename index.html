@@ -28,7 +28,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: env(safe-area-inset-top, 16px) 16px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      padding: env(safe-area-inset-top, 16px) 16px calc(env(safe-area-inset-bottom, 20px) + 32px);
       max-width: 480px;
       margin-inline: auto;
     }
@@ -36,7 +36,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 0 18px;
+      padding: 12px 0 16px;
     }
     .brand h1 {
       margin: 0;
@@ -102,12 +102,12 @@
       line-height: 1.4;
     }
     .section-title {
-      font-size: 13px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.8px;
       color: var(--muted);
       margin: 18px 0 10px;
-      font-weight: 600;
+      font-weight: 700;
     }
     .param-card {
       background: var(--card);
@@ -133,7 +133,7 @@
       margin-top: 2px;
     }
     .param-val {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 10px;
@@ -156,13 +156,134 @@
     .good { background: rgba(34,197,94,0.18); color: #4ade80; }
     .warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
     .bad  { background: rgba(239,68,68,0.18); color: #f87171; }
+    .info { background: rgba(56,189,248,0.15); color: #38bdf8; }
+
+    /* Sintomas visuais */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .toggle-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-chip input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+
+    /* Botão principal de análise */
+    .analyze-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      color: #0f172a;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin: 14px 0 8px;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+      transition: transform 0.1s ease;
+    }
+    .analyze-btn:active { transform: scale(0.98); }
+
+    /* Resultado da análise */
+    .result-box {
+      background: var(--card-2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .result-box h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--accent);
+    }
+    .result-box ol {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .result-box li { margin-bottom: 8px; }
+    .alert-box {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    /* Estoque de produtos */
+    .stock-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stock-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stock-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .stock-left input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .stock-name {
+      font-size: 13px;
+      font-weight: 700;
+      display: block;
+    }
+    .stock-desc {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .stock-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .photo-box {
       background: var(--card);
       border: 1px dashed rgba(56, 189, 248, 0.45);
       border-radius: 16px;
-      padding: 16px;
+      padding: 14px;
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .photo-box input { display: none; }
     .btn {
@@ -171,39 +292,24 @@
       color: #0f172a;
       border: none;
       border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 13px;
+      padding: 9px 14px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
     .btn-ghost {
       background: rgba(255,255,255,0.08);
       color: var(--text);
-      margin-left: 8px;
+      margin-left: 6px;
     }
     #preview {
       max-width: 100%;
-      max-height: 200px;
+      max-height: 180px;
       border-radius: 12px;
-      margin-top: 12px;
+      margin-top: 10px;
       display: none;
       object-fit: cover;
     }
-    .plan-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .plan-card ol {
-      margin: 8px 0 0;
-      padding-left: 18px;
-      font-size: 13px;
-      line-height: 1.55;
-      color: #e2e8f0;
-    }
-    .plan-card li { margin-bottom: 6px; }
     .tip {
       font-size: 12px;
       color: var(--muted);
@@ -211,6 +317,7 @@
       border-radius: 12px;
       padding: 10px 12px;
       line-height: 1.45;
+      margin-top: 12px;
     }
   </style>
 </head>
@@ -226,34 +333,59 @@
   <div class="status-card">
     <div class="score-ring" id="scoreRing" data-score="40%" style="--pct:40;"></div>
     <div class="status-text">
-      <h2 id="overallTitle">Ajuste necessário</h2>
-      <p id="overallDesc">Água ácida e sem cloro livre. Siga o plano abaixo antes de entrar.</p>
+      <h2 id="overallTitle">Pronto para análise</h2>
+      <p id="overallDesc">Ajuste os parâmetros, marque o estado da água e clique em Analisar.</p>
     </div>
   </div>
 
-  <div class="section-title">Foto da água ou da fita</div>
+  <div class="section-title">1. Foto da água ou da fita (opcional)</div>
   <div class="photo-box">
-    <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">Registre a aparência da água ou a fita teste ao lado do frasco.</p>
+    <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">Registre a espuma, a aparência da água ou a fita Axton.</p>
     <label class="btn" for="photoInput">Selecionar foto</label>
-    <button class="btn btn-ghost" type="button" onclick="resetDefaults()">Usar leitura inicial</button>
+    <button class="btn btn-ghost" type="button" onclick="resetDefaults()">Leitura inicial</button>
     <input type="file" id="photoInput" accept="image/*" capture="environment" />
     <div><img id="preview" alt="Pré-visualização da foto" /></div>
   </div>
 
-  <div class="section-title">Parâmetros (Fita Axton)</div>
+  <div class="section-title">2. Parâmetros da Fita Axton</div>
   <div id="params"></div>
 
-  <div class="section-title">Plano de correção (ordem segura)</div>
-  <div class="plan-card">
-    <ol id="planList"></ol>
+  <div class="section-title">3. Condição Visual da Água</div>
+  <div class="toggle-grid">
+    <label class="toggle-chip">
+      <input type="checkbox" id="symFoam" checked />
+      <span>Espuma branca</span>
+    </label>
+    <label class="toggle-chip">
+      <input type="checkbox" id="symCloudy" />
+      <span>Água turva</span>
+    </label>
+    <label class="toggle-chip">
+      <input type="checkbox" id="symRedSpot" />
+      <span>Mancha / resíduo</span>
+    </label>
+    <label class="toggle-chip">
+      <input type="checkbox" id="symGreen" />
+      <span>Água esverdeada</span>
+    </label>
   </div>
 
+  <button class="analyze-btn" type="button" onclick="runAnalysis()">
+    🔍 Analisar Água e Gerar Instruções
+  </button>
+
+  <div id="analysisResult" class="result-box" style="display:none;"></div>
+
+  <div class="section-title">4. Meu Estoque de Produtos</div>
+  <div id="stockList" class="stock-list"></div>
+
   <div class="tip">
-    <strong>Dica rápida:</strong> Sempre dilua os produtos em um balde com água do próprio spa, mantenha a filtragem ligada e deixe a capa aberta por pelo menos 1 hora após aplicar cloro. Faça um reteste antes do uso.
+    <strong>Regra de ouro (908 L):</strong> Nunca misture produtos químicos no mesmo balde nem jogue granulados secos diretamente sobre o vinil. Sempre dilua em balde com água do spa e mantenha a filtragem ligada.
   </div>
 
   <script>
     const VOLUME_L = 908;
+
     const PARAMS = [
       { id: "alk", name: "Alcalinidade Total", unit: "ppm", min: 0, max: 240, step: 10, val: 100, ideal: [80, 120], idealText: "Ideal: 80–120 ppm" },
       { id: "ph",  name: "pH",                 unit: "",    min: 6.2, max: 8.4, step: 0.1, val: 6.2, ideal: [7.2, 7.6], idealText: "Ideal: 7,2–7,6" },
@@ -262,8 +394,27 @@
       { id: "tcl", name: "Cloro Total",        unit: "ppm", min: 0, max: 10, step: 0.5, val: 0,   ideal: [1, 3],     idealText: "Ideal: 1–3 ppm" }
     ];
 
-    const state = JSON.parse(localStorage.getItem("spacare_state_v1") || "null") ||
-      Object.fromEntries(PARAMS.map(p => [p.id, p.val]));
+    const PRODUCTS = [
+      { id: "phUp",     name: "hth Elevador de pH (Barrilha Leve, 1,5 kg)", role: "Principal", tagCls: "good", desc: "Sobe o pH quando abaixo de 7,2.", checked: true },
+      { id: "chlorine", name: "hth Cloro Granulado Concentrado Tradicional", role: "Principal", tagCls: "good", desc: "Eleva o cloro livre e higieniza a água.", checked: true },
+      { id: "alkUp",    name: "hth Elevador de Alcalinidade (2 kg)", role: "Apoio", tagCls: "info", desc: "Usar apenas se alcalinidade < 80 ppm.", checked: true },
+      { id: "phDown",   name: "hth Redutor de Alcalinidade e pH Extra Forte (1 L)", role: "Apoio", tagCls: "info", desc: "Usar apenas se pH > 7,6 ou alcalinidade > 120 ppm.", checked: true },
+      { id: "oilOut",   name: "Axton Eliminador de Oleosidade (1 kg)", role: "Espuma", tagCls: "warn", desc: "Apoio para espuma, gordura e protetor solar.", checked: true },
+      { id: "ultraClr", name: "hth Ultra-Clear 2 em 1 (1 L)", role: "Evitar rotina", tagCls: "bad", desc: "Algicida/decantador; pode saturar filtro Tipo VI.", checked: true },
+      { id: "choque",   name: "Cris Água Choque (1 L)", role: "Evitar rotina", tagCls: "bad", desc: "Algicida de choque; usar só com algas e cautela.", checked: true },
+      { id: "crisFloc", name: "Cris Floc (1 L)", role: "Não recomendado", tagCls: "bad", desc: "Floculante/decantador; entope filtro de cartucho.", checked: true },
+      { id: "tricloro", name: "Pace Tricloro Estabilizado (500 g)", role: "Evitar no spa", tagCls: "bad", desc: "Derruba o pH rápido e pode manchar o vinil em água quente.", checked: true }
+    ];
+
+    const state = JSON.parse(localStorage.getItem("spacare_state_v2") || "null") || {
+      params: Object.fromEntries(PARAMS.map(p => [p.id, p.val])),
+      stock: Object.fromEntries(PRODUCTS.map(p => [p.id, p.checked])),
+      symptoms: { foam: true, cloudy: false, redSpot: false, green: false }
+    };
+
+    function saveState() {
+      localStorage.setItem("spacare_state_v2", JSON.stringify(state));
+    }
 
     function getStatus(p, v) {
       const [lo, hi] = p.ideal;
@@ -284,13 +435,13 @@
       return unit ? `${s} ${unit}` : s;
     }
 
-    function render() {
+    function renderParams() {
       const container = document.getElementById("params");
       container.innerHTML = "";
       let okCount = 0;
 
       PARAMS.forEach(p => {
-        const v = Number(state[p.id]);
+        const v = Number(state.params[p.id]);
         const st = getStatus(p, v);
         if (st.cls === "good") okCount++;
 
@@ -307,15 +458,46 @@
           <input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}" aria-label="${p.name}" />
           <span class="pill ${st.cls}">${st.label}</span>
         `;
-        const input = card.querySelector("input");
-        input.addEventListener("input", e => {
-          state[p.id] = Number(e.target.value);
-          localStorage.setItem("spacare_state_v1", JSON.stringify(state));
-          render();
+        card.querySelector("input").addEventListener("input", e => {
+          state.params[p.id] = Number(e.target.value);
+          saveState();
+          renderParams();
+          updateRing();
         });
         container.appendChild(card);
       });
+    }
 
+    function renderStock() {
+      const list = document.getElementById("stockList");
+      list.innerHTML = "";
+      PRODUCTS.forEach(prod => {
+        const checked = !!state.stock[prod.id];
+        const row = document.createElement("label");
+        row.className = "stock-item";
+        row.innerHTML = `
+          <div class="stock-left">
+            <input type="checkbox" ${checked ? "checked" : ""} />
+            <div>
+              <span class="stock-name">${prod.name}</span>
+              <span class="stock-desc">${prod.desc}</span>
+            </div>
+          </div>
+          <span class="stock-tag ${prod.tagCls}">${prod.role}</span>
+        `;
+        row.querySelector("input").addEventListener("change", e => {
+          state.stock[prod.id] = e.target.checked;
+          saveState();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function updateRing() {
+      let okCount = 0;
+      PARAMS.forEach(p => {
+        if (getStatus(p, Number(state.params[p.id])).cls === "good") okCount++;
+      });
       const pct = Math.round((okCount / PARAMS.length) * 100);
       const ring = document.getElementById("scoreRing");
       ring.dataset.score = `${pct}%`;
@@ -324,53 +506,105 @@
 
       const title = document.getElementById("overallTitle");
       const desc = document.getElementById("overallDesc");
-      if (okCount === PARAMS.length) {
+      if (okCount === PARAMS.length && !state.symptoms.foam && !state.symptoms.redSpot && !state.symptoms.green) {
         title.textContent = "Água equilibrada!";
-        desc.textContent = "Todos os parâmetros estão na faixa ideal para uso no spa.";
-      } else if (state.fcl < 1 || state.ph < 6.8 || state.ph > 7.8) {
+        desc.textContent = "Parâmetros dentro da faixa ideal para uso no spa.";
+      } else if (state.params.fcl < 1 || state.params.ph < 6.8 || state.params.ph > 7.8) {
         title.textContent = "Ajuste necessário";
-        desc.textContent = "Corrija pH e cloro livre antes do uso para proteger a pele e o equipamento.";
+        desc.textContent = "Toque em 'Analisar Água e Gerar Instruções' para ver o passo a passo.";
       } else {
-        title.textContent = "Pequenos ajustes";
-        desc.textContent = "A água está próxima do ideal. Faça correções graduais.";
+        title.textContent = "Atenção / Manutenção";
+        desc.textContent = "Há parâmetros ou sinais visuais para corrigir.";
+      }
+    }
+
+    function runAnalysis() {
+      state.symptoms.foam = document.getElementById("symFoam").checked;
+      state.symptoms.cloudy = document.getElementById("symCloudy").checked;
+      state.symptoms.redSpot = document.getElementById("symRedSpot").checked;
+      state.symptoms.green = document.getElementById("symGreen").checked;
+      saveState();
+
+      const { alk, ph, fcl, cya } = state.params;
+      const steps = [];
+      const warnings = [];
+
+      // 1. Espuma e resíduos
+      if (state.symptoms.redSpot) {
+        steps.push("<strong>Remover resíduo/mancha:</strong> Desligue o AirJet e retire o foco avermelhado com peneira fina ou papel absorvente limpo sem espalhar no vinil.");
+        warnings.push("Não entre na água enquanto houver resíduo ou mancha não identificada.");
       }
 
-      const plan = [];
-      if (state.alk < 80) {
-        plan.push(`<strong>Alcalinidade baixa (${state.alk} ppm):</strong> adicione cerca de 15g a 25g de elevador de alcalinidade, filtre 30 min e meça novamente.`);
-      } else if (state.alk > 120) {
-        plan.push(`<strong>Alcalinidade alta (${state.alk} ppm):</strong> aplique redutor de pH/alcalinidade em pequenas doses e aguarde 30 min com filtração.`);
+      if (state.symptoms.foam) {
+        if (state.stock.oilOut) {
+          steps.push("<strong>Controlar espuma e oleosidade:</strong> Desligue as bolhas (AirJet). Se a espuma persistir, aplique dose mínima diluída de <strong>Axton Eliminador de Oleosidade</strong> (respeitando a proporção para 908 L) e filtre por 30 min.");
+        } else {
+          steps.push("<strong>Controlar espuma:</strong> Desligue o AirJet, remova a espuma superficial com peneira fina e enxágue o filtro Tipo VI.");
+        }
       }
 
-      if (state.ph < 7.2) {
-        const dose = state.ph <= 6.6 ? "10g a 15g" : "5g a 10g";
-        plan.push(`<strong>Elevador de pH (${fmt(state.ph, "")}):</strong> dilua <strong>${dose}</strong> (carbonato de sódio) em balde, aplique com a bomba ligada e aguarde 30 min.`);
-      } else if (state.ph > 7.6) {
-        plan.push(`<strong>Redutor de pH (${fmt(state.ph, "")}):</strong> aplique pequena dose de redutor de pH (5g a 10g), filtre por 30 min e reteste.`);
+      // 2. Alcalinidade
+      if (alk < 80) {
+        steps.push(`<strong>Alcalinidade baixa (${alk} ppm):</strong> Dilua <strong>15 g a 25 g</strong> de <strong>${state.stock.alkUp ? "hth Elevador de Alcalinidade" : "elevador de alcalinidade"}</strong> em balde, filtre 30 min e meça novamente.`);
+      } else if (alk > 120) {
+        steps.push(`<strong>Alcalinidade alta (${alk} ppm):</strong> Aplique pequena dose de <strong>${state.stock.phDown ? "hth Redutor de Alcalinidade e pH Extra Forte" : "redutor de pH/alcalinidade"}</strong> diluída, filtre 30 min e reteste.`);
+      } else {
+        steps.push(`<strong>Alcalinidade OK (${alk} ppm):</strong> Dentro da faixa ideal (80–120 ppm). Pule o Elevador de Alcalinidade nesta rodada.`);
       }
 
-      if (state.fcl < 3) {
-        const dose = state.fcl < 1 ? "4g a 6g" : "2g a 4g";
-        plan.push(`<strong>Cloro Granulado (${fmt(state.fcl, "ppm")}):</strong> aplique <strong>${dose}</strong> de dicloro estabilizado (também ajuda a subir o ácido cianúrico) e filtre por 1 hora sem a capa.`);
-      } else if (state.fcl > 5) {
-        plan.push(`<strong>Cloro Livre alto (${fmt(state.fcl, "ppm")}):</strong> deixe o spa destampado com a filtragem ligada para dissipar o excesso antes de entrar.`);
+      // 3. pH
+      if (ph < 7.2) {
+        const dose = ph <= 6.6 ? "10 g a 15 g" : "5 g a 10 g";
+        steps.push(`<strong>Subir o pH (${fmt(ph, "")}):</strong> Dilua <strong>${dose}</strong> de <strong>${state.stock.phUp ? "hth Elevador de pH (Barrilha Leve)" : "Barrilha Leve"}</strong> em balde com água do spa, despeje com a bomba filtrando e aguarde <strong>30 min</strong>.`);
+      } else if (ph > 7.6) {
+        steps.push(`<strong>Baixar o pH (${fmt(ph, "")}):</strong> Dilua pequena dose (<strong>5 g a 10 g</strong> ou gotas conforme rótulo) de <strong>${state.stock.phDown ? "hth Redutor de Alcalinidade e pH Extra Forte" : "redutor de pH"}</strong>, filtre 30 min e reteste.`);
       }
 
-      if (state.cya < 30) {
-        plan.push(`<strong>Ácido Cianúrico baixo (${state.cya} ppm):</strong> ao usar cloro dicloro estabilizado nas próximas aplicações, o nível tende a subir naturalmente.`);
+      // 4. Cloro Livre
+      if (fcl < 3) {
+        const dose = fcl < 1 ? "4 g a 6 g" : "2 g a 4 g";
+        steps.push(`<strong>Clorar (${fmt(fcl, "ppm")}):</strong> Dilua <strong>${dose}</strong> de <strong>${state.stock.chlorine ? "hth Cloro Granulado Concentrado Tradicional" : "cloro granulado"}</strong> em balde, despeje com a filtragem ligada e deixe ventilar <strong>sem a capa por 1 hora</strong>.`);
+      } else if (fcl > 5) {
+        steps.push(`<strong>Cloro Livre alto (${fmt(fcl, "ppm")}):</strong> Deixe o spa destampado com a filtragem ligada para dissipar o excesso antes de entrar.`);
       }
 
-      if (plan.length === 0) {
-        plan.push("Nenhum produto necessário agora. Mantenha a filtragem regular e faça nova leitura antes do próximo uso.");
+      // 5. Água turva / esverdeada
+      if (state.symptoms.cloudy) {
+        steps.push("<strong>Água turva:</strong> Lave o cartucho de filtro Tipo VI em água corrente e mantenha a filtragem contínua por mais tempo. Evite usar <em>Cris Floc</em> na rotina.");
+      }
+      if (state.symptoms.green) {
+        warnings.push("Água esverdeada indica algas: reforce a cloração, escove suavemente o vinil e lave o filtro com frequência. Só avalie algicida de choque verificando compatibilidade no rótulo.");
       }
 
-      document.getElementById("planList").innerHTML = plan.map(item => `<li>${item}</li>`).join("");
+      // 6. CYA e reteste
+      if (cya < 30) {
+        steps.push(`<strong>Ácido Cianúrico baixo (${cya} ppm):</strong> Acompanhe nas próximas medições; evite usar <em>Pace Tricloro</em> em água quente para não derrubar o pH.`);
+      }
+      steps.push("<strong>Finalizar e retestar:</strong> Lave o filtro Tipo VI em água corrente e faça nova leitura com a <strong>Fita Axton 5 em 1</strong> antes de liberar o banho.");
+
+      // Avisos sobre produtos do estoque que devem ser evitados
+      warnings.push("Evite usar <strong>Pace Tricloro Estabilizado</strong> no dosador em água quente e evite <strong>Cris Floc / hth Ultra-Clear</strong> na rotina para não saturar o filtro Tipo VI.");
+
+      const box = document.getElementById("analysisResult");
+      box.style.display = "block";
+      box.innerHTML = `
+        <h3>Resultado da Análise &amp; Instruções (908 L)</h3>
+        <ol>${steps.map(s => `<li>${s}</li>`).join("")}</ol>
+        <div class="alert-box"><strong>⚠️ Atenção:</strong> ${warnings.join(" ")}</div>
+      `;
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function resetDefaults() {
-      state.alk = 100; state.ph = 6.2; state.fcl = 0; state.cya = 15; state.tcl = 0;
-      localStorage.setItem("spacare_state_v1", JSON.stringify(state));
-      render();
+      state.params = { alk: 100, ph: 6.2, fcl: 0, cya: 15, tcl: 0 };
+      state.symptoms = { foam: true, cloudy: false, redSpot: false, green: false };
+      document.getElementById("symFoam").checked = true;
+      document.getElementById("symCloudy").checked = false;
+      document.getElementById("symRedSpot").checked = false;
+      document.getElementById("symGreen").checked = false;
+      saveState();
+      renderParams();
+      updateRing();
     }
 
     document.getElementById("photoInput").addEventListener("change", e => {
@@ -381,7 +615,15 @@
       img.style.display = "inline-block";
     });
 
-    render();
+    // Restaurar checkboxes de sintomas
+    document.getElementById("symFoam").checked = !!state.symptoms.foam;
+    document.getElementById("symCloudy").checked = !!state.symptoms.cloudy;
+    document.getElementById("symRedSpot").checked = !!state.symptoms.redSpot;
+    document.getElementById("symGreen").checked = !!state.symptoms.green;
+
+    renderParams();
+    renderStock();
+    updateRing();
   </script>
 </body>
 </html>
