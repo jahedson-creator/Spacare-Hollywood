@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SpaCare Hollywood</title>
+  <!-- Meta tags para atalho na Tela de Início do iPhone (PWA) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SpaCare" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #263449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top, 16px) 16px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      max-width: 480px;
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 18px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .score-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: conic-gradient(var(--warn) calc(var(--pct, 40) * 1%), rgba(255,255,255,0.08) 0);
+      position: relative;
+    }
+    .score-ring::after {
+      content: attr(data-score);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    .status-text h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+    .status-text p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin: 18px 0 10px;
+      font-weight: 600;
+    }
+    .param-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .param-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .param-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .param-ideal {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+    .param-val {
+      font-size: 15px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+    .good { background: rgba(34,197,94,0.18); color: #4ade80; }
+    .warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .bad  { background: rgba(239,68,68,0.18); color: #f87171; }
+    .photo-box {
+      background: var(--card);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .photo-box input { display: none; }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      margin-left: 8px;
+    }
+    #preview {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 12px;
+      margin-top: 12px;
+      display: none;
+      object-fit: cover;
+    }
+    .plan-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .plan-card ol {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .plan-card li { margin-bottom: 6px; }
+    .tip {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>SpaCare Hollywood</h1>
+      <p>Bestway Lay-Z-Spa • 908 L • Fita Axton 5 em 1</p>
+    </div>
+    <span class="badge">908 L</span>
+  </header>
+
+  <div class="status-card">
+    <div class="score-ring" id="scoreRing" data-score="40%" style="--pct:40;"></div>
+    <div class="status-text">
+      <h2 id="overallTitle">Ajuste necessário</h2>
+      <p id="overallDesc">Água ácida e sem cloro livre. Siga o plano abaixo antes de entrar.</p>
+    </div>
+  </div>
+
+  <div class="section-title">Foto da água ou da fita</div>
+  <div class="photo-box">
+    <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">Registre a aparência da água ou a fita teste ao lado do frasco.</p>
+    <label class="btn" for="photoInput">Selecionar foto</label>
+    <button class="btn btn-ghost" type="button" onclick="resetDefaults()">Usar leitura inicial</button>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" />
+    <div><img id="preview" alt="Pré-visualização da foto" /></div>
+  </div>
+
+  <div class="section-title">Parâmetros (Fita Axton)</div>
+  <div id="params"></div>
+
+  <div class="section-title">Plano de correção (ordem segura)</div>
+  <div class="plan-card">
+    <ol id="planList"></ol>
+  </div>
+
+  <div class="tip">
+    <strong>Dica rápida:</strong> Sempre dilua os produtos em um balde com água do próprio spa, mantenha a filtragem ligada e deixe a capa aberta por pelo menos 1 hora após aplicar cloro. Faça um reteste antes do uso.
+  </div>
+
+  <script>
+    const VOLUME_L = 908;
+    const PARAMS = [
+      { id: "alk", name: "Alcalinidade Total", unit: "ppm", min: 0, max: 240, step: 10, val: 100, ideal: [80, 120], idealText: "Ideal: 80–120 ppm" },
+      { id: "ph",  name: "pH",                 unit: "",    min: 6.2, max: 8.4, step: 0.1, val: 6.2, ideal: [7.2, 7.6], idealText: "Ideal: 7,2–7,6" },
+      { id: "fcl", name: "Cloro Livre",        unit: "ppm", min: 0, max: 10, step: 0.5, val: 0,   ideal: [3, 5],     idealText: "Ideal spa: 3–5 ppm" },
+      { id: "cya", name: "Ácido Cianúrico",    unit: "ppm", min: 0, max: 150, step: 5,  val: 15,  ideal: [30, 50],   idealText: "Ideal: 30–50 ppm" },
+      { id: "tcl", name: "Cloro Total",        unit: "ppm", min: 0, max: 10, step: 0.5, val: 0,   ideal: [1, 3],     idealText: "Ideal: 1–3 ppm" }
+    ];
+
+    const state = JSON.parse(localStorage.getItem("spacare_state_v1") || "null") ||
+      Object.fromEntries(PARAMS.map(p => [p.id, p.val]));
+
+    function getStatus(p, v) {
+      const [lo, hi] = p.ideal;
+      if (v >= lo && v <= hi) return { cls: "good", label: "Ideal" };
+      if (p.id === "ph") {
+        if (v < 6.8 || v > 7.8) return { cls: "bad", label: v < lo ? "Muito baixo" : "Muito alto" };
+        return { cls: "warn", label: v < lo ? "Baixo" : "Alto" };
+      }
+      if (p.id === "fcl") {
+        if (v < 1 || v > 7) return { cls: "bad", label: v < lo ? "Muito baixo" : "Muito alto" };
+        return { cls: "warn", label: v < lo ? "Baixo" : "Alto" };
+      }
+      return { cls: "warn", label: v < lo ? "Baixo" : "Alto" };
+    }
+
+    function fmt(v, unit) {
+      const s = Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ",");
+      return unit ? `${s} ${unit}` : s;
+    }
+
+    function render() {
+      const container = document.getElementById("params");
+      container.innerHTML = "";
+      let okCount = 0;
+
+      PARAMS.forEach(p => {
+        const v = Number(state[p.id]);
+        const st = getStatus(p, v);
+        if (st.cls === "good") okCount++;
+
+        const card = document.createElement("div");
+        card.className = "param-card";
+        card.innerHTML = `
+          <div class="param-top">
+            <div>
+              <span class="param-name">${p.name}</span>
+              <span class="param-ideal">${p.idealText}</span>
+            </div>
+            <span class="param-val">${fmt(v, p.unit)}</span>
+          </div>
+          <input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}" aria-label="${p.name}" />
+          <span class="pill ${st.cls}">${st.label}</span>
+        `;
+        const input = card.querySelector("input");
+        input.addEventListener("input", e => {
+          state[p.id] = Number(e.target.value);
+          localStorage.setItem("spacare_state_v1", JSON.stringify(state));
+          render();
+        });
+        container.appendChild(card);
+      });
+
+      const pct = Math.round((okCount / PARAMS.length) * 100);
+      const ring = document.getElementById("scoreRing");
+      ring.dataset.score = `${pct}%`;
+      ring.style.setProperty("--pct", pct);
+      ring.style.background = `conic-gradient(${pct >= 80 ? "var(--good)" : pct >= 40 ? "var(--warn)" : "var(--bad)"} ${pct}%, rgba(255,255,255,0.08) 0)`;
+
+      const title = document.getElementById("overallTitle");
+      const desc = document.getElementById("overallDesc");
+      if (okCount === PARAMS.length) {
+        title.textContent = "Água equilibrada!";
+        desc.textContent = "Todos os parâmetros estão na faixa ideal para uso no spa.";
+      } else if (state.fcl < 1 || state.ph < 6.8 || state.ph > 7.8) {
+        title.textContent = "Ajuste necessário";
+        desc.textContent = "Corrija pH e cloro livre antes do uso para proteger a pele e o equipamento.";
+      } else {
+        title.textContent = "Pequenos ajustes";
+        desc.textContent = "A água está próxima do ideal. Faça correções graduais.";
+      }
+
+      const plan = [];
+      if (state.alk < 80) {
+        plan.push(`<strong>Alcalinidade baixa (${state.alk} ppm):</strong> adicione cerca de 15g a 25g de elevador de alcalinidade, filtre 30 min e meça novamente.`);
+      } else if (state.alk > 120) {
+        plan.push(`<strong>Alcalinidade alta (${state.alk} ppm):</strong> aplique redutor de pH/alcalinidade em pequenas doses e aguarde 30 min com filtração.`);
+      }
+
+      if (state.ph < 7.2) {
+        const dose = state.ph <= 6.6 ? "10g a 15g" : "5g a 10g";
+        plan.push(`<strong>Elevador de pH (${fmt(state.ph, "")}):</strong> dilua <strong>${dose}</strong> (carbonato de sódio) em balde, aplique com a bomba ligada e aguarde 30 min.`);
+      } else if (state.ph > 7.6) {
+        plan.push(`<strong>Redutor de pH (${fmt(state.ph, "")}):</strong> aplique pequena dose de redutor de pH (5g a 10g), filtre por 30 min e reteste.`);
+      }
+
+      if (state.fcl < 3) {
+        const dose = state.fcl < 1 ? "4g a 6g" : "2g a 4g";
+        plan.push(`<strong>Cloro Granulado (${fmt(state.fcl, "ppm")}):</strong> aplique <strong>${dose}</strong> de dicloro estabilizado (também ajuda a subir o ácido cianúrico) e filtre por 1 hora sem a capa.`);
+      } else if (state.fcl > 5) {
+        plan.push(`<strong>Cloro Livre alto (${fmt(state.fcl, "ppm")}):</strong> deixe o spa destampado com a filtragem ligada para dissipar o excesso antes de entrar.`);
+      }
+
+      if (state.cya < 30) {
+        plan.push(`<strong>Ácido Cianúrico baixo (${state.cya} ppm):</strong> ao usar cloro dicloro estabilizado nas próximas aplicações, o nível tende a subir naturalmente.`);
+      }
+
+      if (plan.length === 0) {
+        plan.push("Nenhum produto necessário agora. Mantenha a filtragem regular e faça nova leitura antes do próximo uso.");
+      }
+
+      document.getElementById("planList").innerHTML = plan.map(item => `<li>${item}</li>`).join("");
+    }
+
+    function resetDefaults() {
+      state.alk = 100; state.ph = 6.2; state.fcl = 0; state.cya = 15; state.tcl = 0;
+      localStorage.setItem("spacare_state_v1", JSON.stringify(state));
+      render();
+    }
+
+    document.getElementById("photoInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const img = document.getElementById("preview");
+      img.src = URL.createObjectURL(file);
+      img.style.display = "inline-block";
+    });
+
+    render();
+  </script>
+</body>
+</html>
