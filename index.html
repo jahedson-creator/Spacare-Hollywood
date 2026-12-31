@@ -115,6 +115,11 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 10px;
+      transition: border-color 0.25s ease;
+    }
+    .param-card.auto-updated {
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
     }
     .param-top {
       display: flex;
@@ -286,6 +291,27 @@
       margin-bottom: 12px;
     }
     .photo-box input { display: none; }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .mode-btn {
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
     .btn {
       display: inline-block;
       background: var(--accent);
@@ -297,6 +323,14 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-secondary {
+      background: #22c55e;
+      color: #052e16;
+      margin-top: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 13px;
+    }
     .btn-ghost {
       background: rgba(255,255,255,0.08);
       color: var(--text);
@@ -304,11 +338,23 @@
     }
     #preview {
       max-width: 100%;
-      max-height: 180px;
+      max-height: 200px;
       border-radius: 12px;
       margin-top: 10px;
       display: none;
       object-fit: cover;
+    }
+    .photo-status {
+      font-size: 12px;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-top: 10px;
+      text-align: left;
+      line-height: 1.4;
+      display: none;
     }
     .tip {
       font-size: 12px;
@@ -334,17 +380,27 @@
     <div class="score-ring" id="scoreRing" data-score="40%" style="--pct:40;"></div>
     <div class="status-text">
       <h2 id="overallTitle">Pronto para análise</h2>
-      <p id="overallDesc">Ajuste os parâmetros, marque o estado da água e clique em Analisar.</p>
+      <p id="overallDesc">Envie a foto da água ou da fita para atualizar os parâmetros automaticamente.</p>
     </div>
   </div>
 
-  <div class="section-title">1. Foto da água ou da fita (opcional)</div>
+  <div class="section-title">1. Atualizar por Foto (Água ou Fita Axton)</div>
   <div class="photo-box">
-    <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">Registre a espuma, a aparência da água ou a fita Axton.</p>
-    <label class="btn" for="photoInput">Selecionar foto</label>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="modeWater" onclick="setPhotoMode('water')">💧 Foto da Água</button>
+      <button type="button" class="mode-btn" id="modeStrip" onclick="setPhotoMode('strip')">🧪 Foto da Fita Axton</button>
+    </div>
+    <p id="photoHint" style="margin:0 0 10px; font-size:12px; color:var(--muted);">
+      Envie uma foto bem iluminada da superfície da água para detectar espuma, turbidez, cor esverdeada ou resíduos.
+    </p>
+    <label class="btn" for="photoInput">Selecionar / Tirar Foto</label>
     <button class="btn btn-ghost" type="button" onclick="resetDefaults()">Leitura inicial</button>
     <input type="file" id="photoInput" accept="image/*" capture="environment" />
     <div><img id="preview" alt="Pré-visualização da foto" /></div>
+    <button type="button" id="applyPhotoBtn" class="btn btn-secondary" style="display:none;" onclick="analyzePhotoAndUpdate()">
+      ⚡ Ler Foto e Atualizar Parâmetros
+    </button>
+    <div id="photoStatus" class="photo-status"></div>
   </div>
 
   <div class="section-title">2. Parâmetros da Fita Axton</div>
@@ -383,8 +439,12 @@
     <strong>Regra de ouro (908 L):</strong> Nunca misture produtos químicos no mesmo balde nem jogue granulados secos diretamente sobre o vinil. Sempre dilua em balde com água do spa e mantenha a filtragem ligada.
   </div>
 
+  <canvas id="workCanvas" style="display:none;"></canvas>
+
   <script>
     const VOLUME_L = 908;
+    let photoMode = "water";
+    let loadedImage = null;
 
     const PARAMS = [
       { id: "alk", name: "Alcalinidade Total", unit: "ppm", min: 0, max: 240, step: 10, val: 100, ideal: [80, 120], idealText: "Ideal: 80–120 ppm" },
@@ -416,6 +476,15 @@
       localStorage.setItem("spacare_state_v2", JSON.stringify(state));
     }
 
+    function setPhotoMode(mode) {
+      photoMode = mode;
+      document.getElementById("modeWater").classList.toggle("active", mode === "water");
+      document.getElementById("modeStrip").classList.toggle("active", mode === "strip");
+      document.getElementById("photoHint").textContent = mode === "water"
+        ? "Envie uma foto bem iluminada da superfície da água para detectar espuma, turbidez, cor esverdeada ou resíduos."
+        : "Envie uma foto nítida e bem iluminada da fita teste Axton (centralizada) para estimar pH, cloro, alcalinidade e CYA.";
+    }
+
     function getStatus(p, v) {
       const [lo, hi] = p.ideal;
       if (v >= lo && v <= hi) return { cls: "good", label: "Ideal" };
@@ -435,18 +504,15 @@
       return unit ? `${s} ${unit}` : s;
     }
 
-    function renderParams() {
+    function renderParams(highlightIds = []) {
       const container = document.getElementById("params");
       container.innerHTML = "";
-      let okCount = 0;
 
       PARAMS.forEach(p => {
         const v = Number(state.params[p.id]);
         const st = getStatus(p, v);
-        if (st.cls === "good") okCount++;
-
         const card = document.createElement("div");
-        card.className = "param-card";
+        card.className = "param-card" + (highlightIds.includes(p.id) ? " auto-updated" : "");
         card.innerHTML = `
           <div class="param-top">
             <div>
@@ -518,6 +584,129 @@
       }
     }
 
+    // Análise local de imagem por pixels (funciona offline no iPhone/GitHub Pages)
+    function sampleAvgColor(ctx, x, y, w, h) {
+      const data = ctx.getImageData(x, y, Math.max(1, w), Math.max(1, h)).data;
+      let r = 0, g = 0, b = 0, count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        r += data[i];
+        g += data[i + 1];
+        b += data[i + 2];
+        count++;
+      }
+      return { r: r / count, g: g / count, b: b / count };
+    }
+
+    function analyzePhotoAndUpdate() {
+      if (!loadedImage) return;
+      const canvas = document.getElementById("workCanvas");
+      const size = 240;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(loadedImage, 0, 0, size, size);
+
+      const statusEl = document.getElementById("photoStatus");
+      statusEl.style.display = "block";
+
+      if (photoMode === "water") {
+        const imgData = ctx.getImageData(20, 20, size - 40, size - 40).data;
+        let total = 0, whiteFoam = 0, greenTone = 0, redSpot = 0, lowSat = 0;
+        for (let i = 0; i < imgData.length; i += 4) {
+          const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          const lum = (r + g + b) / 3;
+          const sat = max === 0 ? 0 : (max - min) / max;
+          total++;
+          if (lum > 205 && sat < 0.22) whiteFoam++;
+          if (g > r + 14 && g > b + 10 && lum > 50) greenTone++;
+          if (r > g + 35 && r > b + 35 && r > 120) redSpot++;
+          if (sat < 0.16 && lum > 95 && lum <= 205) lowSat++;
+        }
+
+        const foamPct = whiteFoam / total;
+        const greenPct = greenTone / total;
+        const redPct = redSpot / total;
+        const cloudyPct = lowSat / total;
+
+        state.symptoms.foam = foamPct > 0.08;
+        state.symptoms.green = greenPct > 0.12;
+        state.symptoms.redSpot = redPct > 0.008;
+        state.symptoms.cloudy = cloudyPct > 0.35 && !state.symptoms.foam;
+
+        document.getElementById("symFoam").checked = state.symptoms.foam;
+        document.getElementById("symGreen").checked = state.symptoms.green;
+        document.getElementById("symRedSpot").checked = state.symptoms.redSpot;
+        document.getElementById("symCloudy").checked = state.symptoms.cloudy;
+
+        saveState();
+        updateRing();
+
+        const found = [];
+        if (state.symptoms.foam) found.push(`espuma branca (${Math.round(foamPct * 100)}%)`);
+        if (state.symptoms.green) found.push(`tom esverdeado (${Math.round(greenPct * 100)}%)`);
+        if (state.symptoms.redSpot) found.push("possível mancha/resíduo avermelhado");
+        if (state.symptoms.cloudy) found.push("água levemente turva");
+
+        statusEl.innerHTML = found.length
+          ? `<strong>Foto da água analisada:</strong> detectado ${found.join(", ")}. As caixas de condição visual foram atualizadas abaixo.`
+          : "<strong>Foto da água analisada:</strong> água aparentemente limpa e sem excesso de espuma. Confira os parâmetros da fita antes de liberar.";
+
+        runAnalysis();
+      } else {
+        // Leitura estimada das 5 almofadas da fita Axton centralizada verticalmente
+        const midX = Math.round(size * 0.44);
+        const padW = Math.round(size * 0.12);
+        const ys = [0.20, 0.34, 0.48, 0.62, 0.76].map(f => Math.round(size * f));
+        const pads = ys.map(y => sampleAvgColor(ctx, midX, y, padW, 18));
+
+        // Estimativa aproximada por tonalidade (recomenda-se conferência visual no rótulo Axton)
+        // pH (amarelo = ácido ~6.2, laranja = ~6.8, vermelho = ~7.4, roxo/magenta = ~8.0+)
+        const phPad = pads[1];
+        let estPh = 7.2;
+        if (phPad.r > 180 && phPad.g > 150 && phPad.b < 110) estPh = 6.2;
+        else if (phPad.r > 170 && phPad.g > 110 && phPad.b < 110) estPh = 6.8;
+        else if (phPad.r > 150 && phPad.b > 110 && phPad.g < 120) estPh = 7.8;
+        else if (phPad.r > 140 && phPad.g < 115) estPh = 7.4;
+
+        // Cloro Livre (branco/claro = 0, rosa claro = 1-3, rosa forte/roxo = 5+)
+        const fclPad = pads[2];
+        const fclSat = Math.max(fclPad.r, fclPad.g, fclPad.b) - Math.min(fclPad.r, fclPad.g, fclPad.b);
+        let estFcl = 0;
+        if (fclSat > 70) estFcl = 5;
+        else if (fclSat > 42) estFcl = 3;
+        else if (fclSat > 22) estFcl = 1;
+
+        // Alcalinidade (amarelo-esverdeado = baixo, verde = ideal 80-120, verde-azulado = alto)
+        const alkPad = pads[0];
+        let estAlk = 100;
+        if (alkPad.r > alkPad.g + 15) estAlk = 40;
+        else if (alkPad.b > alkPad.g + 15) estAlk = 180;
+        else if (alkPad.g > alkPad.b && alkPad.g > alkPad.r) estAlk = 100;
+
+        // CYA (amarelo/bege = baixo 0-15, laranja = 30-50, roxo/marrom escuro = alto)
+        const cyaPad = pads[3];
+        let estCya = 15;
+        if (cyaPad.r > 160 && cyaPad.g > 120 && cyaPad.b < 120) estCya = 15;
+        else if (cyaPad.r > 140 && cyaPad.b < 110) estCya = 40;
+        else if (cyaPad.r < 130 && cyaPad.g < 110) estCya = 80;
+
+        state.params.alk = estAlk;
+        state.params.ph = estPh;
+        state.params.fcl = estFcl;
+        state.params.cya = estCya;
+        state.params.tcl = Math.max(0, estFcl);
+
+        saveState();
+        renderParams(["alk", "ph", "fcl", "cya", "tcl"]);
+        updateRing();
+
+        statusEl.innerHTML = `<strong>Fita lida (estimativa por cor):</strong> Alcalinidade <strong>${estAlk} ppm</strong>, pH <strong>${fmt(estPh, "")}</strong>, Cloro Livre <strong>${fmt(estFcl, "ppm")}</strong> e CYA <strong>${estCya} ppm</strong>. Compare com o frasco Axton para ajuste fino e veja as instruções geradas abaixo.`;
+
+        runAnalysis();
+      }
+    }
+
     function runAnalysis() {
       state.symptoms.foam = document.getElementById("symFoam").checked;
       state.symptoms.cloudy = document.getElementById("symCloudy").checked;
@@ -529,7 +718,6 @@
       const steps = [];
       const warnings = [];
 
-      // 1. Espuma e resíduos
       if (state.symptoms.redSpot) {
         steps.push("<strong>Remover resíduo/mancha:</strong> Desligue o AirJet e retire o foco avermelhado com peneira fina ou papel absorvente limpo sem espalhar no vinil.");
         warnings.push("Não entre na água enquanto houver resíduo ou mancha não identificada.");
@@ -543,7 +731,6 @@
         }
       }
 
-      // 2. Alcalinidade
       if (alk < 80) {
         steps.push(`<strong>Alcalinidade baixa (${alk} ppm):</strong> Dilua <strong>15 g a 25 g</strong> de <strong>${state.stock.alkUp ? "hth Elevador de Alcalinidade" : "elevador de alcalinidade"}</strong> em balde, filtre 30 min e meça novamente.`);
       } else if (alk > 120) {
@@ -552,7 +739,6 @@
         steps.push(`<strong>Alcalinidade OK (${alk} ppm):</strong> Dentro da faixa ideal (80–120 ppm). Pule o Elevador de Alcalinidade nesta rodada.`);
       }
 
-      // 3. pH
       if (ph < 7.2) {
         const dose = ph <= 6.6 ? "10 g a 15 g" : "5 g a 10 g";
         steps.push(`<strong>Subir o pH (${fmt(ph, "")}):</strong> Dilua <strong>${dose}</strong> de <strong>${state.stock.phUp ? "hth Elevador de pH (Barrilha Leve)" : "Barrilha Leve"}</strong> em balde com água do spa, despeje com a bomba filtrando e aguarde <strong>30 min</strong>.`);
@@ -560,7 +746,6 @@
         steps.push(`<strong>Baixar o pH (${fmt(ph, "")}):</strong> Dilua pequena dose (<strong>5 g a 10 g</strong> ou gotas conforme rótulo) de <strong>${state.stock.phDown ? "hth Redutor de Alcalinidade e pH Extra Forte" : "redutor de pH"}</strong>, filtre 30 min e reteste.`);
       }
 
-      // 4. Cloro Livre
       if (fcl < 3) {
         const dose = fcl < 1 ? "4 g a 6 g" : "2 g a 4 g";
         steps.push(`<strong>Clorar (${fmt(fcl, "ppm")}):</strong> Dilua <strong>${dose}</strong> de <strong>${state.stock.chlorine ? "hth Cloro Granulado Concentrado Tradicional" : "cloro granulado"}</strong> em balde, despeje com a filtragem ligada e deixe ventilar <strong>sem a capa por 1 hora</strong>.`);
@@ -568,7 +753,6 @@
         steps.push(`<strong>Cloro Livre alto (${fmt(fcl, "ppm")}):</strong> Deixe o spa destampado com a filtragem ligada para dissipar o excesso antes de entrar.`);
       }
 
-      // 5. Água turva / esverdeada
       if (state.symptoms.cloudy) {
         steps.push("<strong>Água turva:</strong> Lave o cartucho de filtro Tipo VI em água corrente e mantenha a filtragem contínua por mais tempo. Evite usar <em>Cris Floc</em> na rotina.");
       }
@@ -576,13 +760,11 @@
         warnings.push("Água esverdeada indica algas: reforce a cloração, escove suavemente o vinil e lave o filtro com frequência. Só avalie algicida de choque verificando compatibilidade no rótulo.");
       }
 
-      // 6. CYA e reteste
       if (cya < 30) {
         steps.push(`<strong>Ácido Cianúrico baixo (${cya} ppm):</strong> Acompanhe nas próximas medições; evite usar <em>Pace Tricloro</em> em água quente para não derrubar o pH.`);
       }
       steps.push("<strong>Finalizar e retestar:</strong> Lave o filtro Tipo VI em água corrente e faça nova leitura com a <strong>Fita Axton 5 em 1</strong> antes de liberar o banho.");
 
-      // Avisos sobre produtos do estoque que devem ser evitados
       warnings.push("Evite usar <strong>Pace Tricloro Estabilizado</strong> no dosador em água quente e evite <strong>Cris Floc / hth Ultra-Clear</strong> na rotina para não saturar o filtro Tipo VI.");
 
       const box = document.getElementById("analysisResult");
@@ -602,6 +784,7 @@
       document.getElementById("symCloudy").checked = false;
       document.getElementById("symRedSpot").checked = false;
       document.getElementById("symGreen").checked = false;
+      document.getElementById("photoStatus").style.display = "none";
       saveState();
       renderParams();
       updateRing();
@@ -610,12 +793,16 @@
     document.getElementById("photoInput").addEventListener("change", e => {
       const file = e.target.files?.[0];
       if (!file) return;
+      const url = URL.createObjectURL(file);
       const img = document.getElementById("preview");
-      img.src = URL.createObjectURL(file);
+      img.onload = () => {
+        loadedImage = img;
+        document.getElementById("applyPhotoBtn").style.display = "inline-block";
+      };
+      img.src = url;
       img.style.display = "inline-block";
     });
 
-    // Restaurar checkboxes de sintomas
     document.getElementById("symFoam").checked = !!state.symptoms.foam;
     document.getElementById("symCloudy").checked = !!state.symptoms.cloudy;
     document.getElementById("symRedSpot").checked = !!state.symptoms.redSpot;
